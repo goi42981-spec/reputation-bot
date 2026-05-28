@@ -30,11 +30,14 @@ async def can_manage_reputation(
 ) -> bool:
     """Check if the user may change reputation.
 
-    Allowed: super_owner (env OWNER_ID), chat owner, chat admin, granted moderators.
+    Allowed: super_owner (env OWNER_ID), chat owner (creator), and moderators
+    explicitly granted via ``/grant``. Plain Telegram chat administrators do
+    **not** get reputation rights automatically — the owner must call
+    ``/grant @user`` to opt them in.
     """
     if config.super_owner_id is not None and user_id == config.super_owner_id:
         return True
-    if await is_chat_admin(bot, chat_id, user_id):
+    if await is_chat_owner(bot, chat_id, user_id):
         return True
     return await db.is_moderator(chat_id, user_id)
 
