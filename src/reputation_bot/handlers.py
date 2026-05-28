@@ -409,7 +409,7 @@ def make_router(db: Database, config: Config) -> Router:
         await message.reply(
             f"Изменить репутацию {_format_user(target)} "
             f"(сейчас <b>{target.reputation}</b>):",
-            reply_markup=reputation_keyboard(target.user_id),
+            reply_markup=reputation_keyboard(target.user_id, message.from_user.id),
             parse_mode="HTML",
         )
 
@@ -429,9 +429,36 @@ def make_router(db: Database, config: Config) -> Router:
         if parsed is None:
             await query.answer("Неверные данные кнопки.", show_alert=False)
             return
-        target_user_id, action = parsed
+        target_user_id, initiator_id, action = parsed
 
+        # First gate: only the user who summoned the keyboard may press it.
+        # This stops other members (admins or otherwise) from hijacking someone
+        # else's reputation dialogue.
+        if query.from_user.id != initiator_id:
+            logger.info(
+                "Ignoring rep button press from non-initiator user %s in chat %s "
+                "(initiator=%s, target=%s, action=%s)",
+                query.from_user.id,
+                chat_id,
+                initiator_id,
+                target_user_id,
+                action,
+            )
+            await query.answer(
+                "Эта клавиатура предназначена для другого пользователя. "
+                "Чтобы изменить репутацию, вызовите бота сами.",
+                show_alert=True,
+            )
+            return
+
+        # Second gate: the presser must still have moderator/admin rights in
+        # case those rights were revoked after the keyboard was sent.
         if not await can_manage_reputation(bot, db, config, chat_id, query.from_user.id):
+            logger.info(
+                "Rejecting rep button press from user %s in chat %s: no permission",
+                query.from_user.id,
+                chat_id,
+            )
             await query.answer("У вас нет прав изменять репутацию.", show_alert=True)
             return
 
@@ -465,7 +492,7 @@ def make_router(db: Database, config: Config) -> Router:
         with suppress(TelegramBadRequest):
             await query.message.edit_text(
                 result_text,
-                reply_markup=_continue_keyboard(target_user_id),
+                reply_markup=_continue_keyboard(target_user_id, initiator_id),
                 parse_mode="HTML",
             )
         await query.answer()
@@ -473,20 +500,31 @@ def make_router(db: Database, config: Config) -> Router:
     return router
 
 
-def _continue_keyboard(target_user_id: int) -> InlineKeyboardMarkup:
+def _continue_keyboard(target_user_id: int, initiator_id: int) -> InlineKeyboardMarkup:
     """Compact keyboard offered after a reputation adjustment.
 
-    Lets the moderator keep tweaking the same target without re-mentioning the bot.
+    Lets the original moderator keep tweaking the same target without re-mentioning
+    the bot. ``initiator_id`` is propagated so the same per-user lock applies to
+    the follow-up presses.
     """
     plus_row = [
-        InlineKeyboardButton(text=f"+{a}", callback_data=f"rep:{target_user_id}:+{a}")
+        InlineKeyboardButton(
+            text=f"+{a}",
+            callback_data=f"rep:{target_user_id}:{initiator_id}:+{a}",
+        )
         for a in POINT_OPTIONS
     ]
     minus_row = [
-        InlineKeyboardButton(text=f"-{a}", callback_data=f"rep:{target_user_id}:-{a}")
+        InlineKeyboardButton(
+            text=f"-{a}",
+            callback_data=f"rep:{target_user_id}:{initiator_id}:-{a}",
+        )
         for a in POINT_OPTIONS
     ]
     done_row = [
-        InlineKeyboardButton(text="Готово", callback_data=f"rep:{target_user_id}:cancel"),
+        InlineKeyboardButton(
+            text="Готово",
+            callback_data=f"rep:{target_user_id}:{initiator_id}:cancel",
+        ),
     ]
     return InlineKeyboardMarkup(inline_keyboard=[plus_row, minus_row, done_row])
