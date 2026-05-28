@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Система репутации — RP</title>
+<meta name="description" content="Система репутации ролевой игры: правила начисления баллов и награды от 50 до 3500 репутации.">
+<meta property="og:title" content="Система репутации">
+<meta property="og:description" content="Правила и награды системы репутации — от 50 до 3500 баллов.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a12;
+  --bg-2:#11111d;
+  --panel:rgba(255,255,255,0.035);
+  --panel-border:rgba(255,255,255,0.08);
+  --ink:#ece9f5;
+  --muted:#8e8aa8;
+  --faint:#5c5874;
+  --gold:#e7c873;
+  --gold-soft:#f3e2ad;
+  --violet:#9a7bff;
+  --violet-soft:#c4b1ff;
+  --rose:#ff7ba8;
+  --line:rgba(231,200,115,0.25);
+  --radius:18px;
+  --maxw:1100px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:'Manrope',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 700px at 12% -10%, rgba(154,123,255,0.18), transparent 60%),
+    radial-gradient(1000px 600px at 95% 0%, rgba(231,200,115,0.12), transparent 55%),
+    radial-gradient(900px 700px at 50% 120%, rgba(255,123,168,0.10), transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+a{color:var(--gold-soft);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---------- Hero ---------- */
+header.hero{
+  position:relative;
+  text-align:center;
+  padding:108px 22px 72px;
+  overflow:hidden;
+}
+.hero .eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:12px;letter-spacing:.32em;text-transform:uppercase;
+  color:var(--gold);
+  border:1px solid var(--line);
+  padding:8px 16px;border-radius:999px;
+  background:rgba(231,200,115,0.06);
+  backdrop-filter:blur(6px);
+}
+.hero h1{
+  font-family:'Cormorant Garamond',serif;
+  font-weight:700;
+  font-size:clamp(56px,12vw,128px);
+  line-height:0.95;
+  margin:26px 0 10px;
+  letter-spacing:.01em;
+  background:linear-gradient(180deg,#fff 0%,var(--gold-soft) 55%,var(--gold) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 14px 50px rgba(231,200,115,0.22));
+}
+.hero p.lead{
+  max-width:640px;margin:0 auto;
+  color:var(--muted);font-size:clamp(16px,2.2vw,19px);
+}
+.hero .author{
+  margin-top:30px;display:inline-flex;align-items:center;gap:12px;
+  padding:9px 9px 9px 18px;border-radius:999px;
+  border:1px solid var(--panel-border);background:var(--panel);
+  font-size:15px;
+}
+.hero .author .by{color:var(--faint);font-size:13px;letter-spacing:.04em}
+.hero .author .name{font-weight:700;color:var(--gold-soft);letter-spacing:.06em}
+.hero .author .tg{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,var(--violet),var(--rose));
+  color:#0a0a12;font-weight:700;padding:7px 14px;border-radius:999px;font-size:13px;
+}
+.hero .author .tg:hover{text-decoration:none;filter:brightness(1.08)}
+
+.scroll-cue{margin-top:44px;color:var(--faint);font-size:12px;letter-spacing:.3em;text-transform:uppercase;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(7px);opacity:1}}
+
+/* ---------- Section frame ---------- */
+section{padding:54px 0}
+.section-head{margin-bottom:30px}
+.section-head .kicker{
+  font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--violet-soft);
+  margin-bottom:10px;
+}
+.section-head h2{
+  font-family:'Cormorant Garamond',serif;font-weight:700;
+  font-size:clamp(30px,5vw,46px);margin:0;line-height:1.05;
+}
+.section-head p{color:var(--muted);margin:12px 0 0;max-width:760px}
+
+/* ---------- Rules ---------- */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.rule{
+  position:relative;
+  background:var(--panel);border:1px solid var(--panel-border);
+  border-radius:var(--radius);padding:24px 22px 22px;
+  transition:transform .25s ease,border-color .25s ease,background .25s ease;
+}
+.rule:hover{transform:translateY(-4px);border-color:var(--line);background:rgba(231,200,115,0.05)}
+.rule .num{
+  font-family:'Cormorant Garamond',serif;font-weight:700;font-size:34px;
+  color:var(--gold);line-height:1;display:block;margin-bottom:10px;
+}
+.rule p{margin:0;color:#cfcbe0;font-size:15px}
+.rule .cap{
+  margin-top:14px;display:inline-block;font-size:12px;letter-spacing:.05em;
+  color:var(--gold-soft);background:rgba(231,200,115,0.08);
+  border:1px solid var(--line);padding:5px 12px;border-radius:999px;
+}
+
+/* ---------- Rewards intro banner ---------- */
+.banner{
+  background:linear-gradient(135deg,rgba(154,123,255,0.14),rgba(255,123,168,0.10));
+  border:1px solid rgba(154,123,255,0.28);
+  border-radius:var(--radius);padding:24px 26px;margin-bottom:30px;
+  font-weight:600;color:var(--violet-soft);font-size:15px;letter-spacing:.01em;
+}
+
+/* ---------- controls ---------- */
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:26px}
+.toggle{
+  display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none;
+  background:var(--panel);border:1px solid var(--panel-border);border-radius:999px;
+  padding:9px 16px;font-size:14px;color:var(--ink);transition:border-color .2s,background .2s;
+}
+.toggle:hover{border-color:var(--line)}
+.toggle input{display:none}
+.toggle .sw{width:40px;height:22px;border-radius:999px;background:rgba(255,255,255,0.12);position:relative;transition:background .2s}
+.toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle input:checked + .sw{background:linear-gradient(135deg,var(--gold),var(--gold-soft))}
+.toggle input:checked + .sw::after{transform:translateX(18px)}
+.count{color:var(--faint);font-size:13px;margin-left:auto}
+
+/* ---------- Timeline ---------- */
+.timeline{position:relative;margin-top:10px}
+.timeline::before{
+  content:"";position:absolute;top:0;bottom:0;left:26px;width:2px;
+  background:linear-gradient(180deg,transparent,var(--line) 6%,var(--line) 94%,transparent);
+}
+.tier{
+  position:relative;padding:0 0 18px 70px;
+}
+.tier .node{
+  position:absolute;left:16px;top:6px;width:22px;height:22px;border-radius:50%;
+  background:var(--bg-2);border:2px solid var(--faint);z-index:2;
+  display:grid;place-items:center;transition:all .25s ease;
+}
+.tier.key .node{
+  border-color:var(--gold);
+  background:radial-gradient(circle at 50% 50%,var(--gold),#b8923a);
+  box-shadow:0 0 0 4px rgba(231,200,115,0.12),0 0 22px rgba(231,200,115,0.45);
+  width:26px;height:26px;left:14px;
+}
+.tier.peak .node{
+  border-color:var(--rose);
+  background:radial-gradient(circle at 50% 50%,#ffd28a,var(--rose));
+  box-shadow:0 0 0 5px rgba(255,123,168,0.16),0 0 28px rgba(255,123,168,0.55);
+}
+.card{
+  background:var(--panel);border:1px solid var(--panel-border);
+  border-radius:14px;padding:16px 20px;
+  transition:transform .2s ease,border-color .2s ease,background .2s ease;
+}
+.tier.key .card{border-color:var(--line);background:rgba(231,200,115,0.045)}
+.tier.peak .card{border-color:rgba(255,123,168,0.3);background:rgba(255,123,168,0.05)}
+.card:hover{transform:translateX(4px)}
+.tier .pts{
+  display:inline-flex;align-items:baseline;gap:6px;margin-bottom:4px;
+}
+.tier .pts b{font-size:22px;font-weight:800;color:var(--ink);letter-spacing:.02em}
+.tier.key .pts b{color:var(--gold-soft)}
+.tier.peak .pts b{color:#ffd0e0}
+.tier .pts span{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.tier .reward{margin:0;color:#d6d2e6;font-size:15.5px}
+.tier.empty{padding-bottom:8px}
+.tier.empty .node{width:12px;height:12px;left:21px;top:11px;border-width:2px;border-color:rgba(255,255,255,0.18);background:var(--bg-2);box-shadow:none}
+.tier.empty .card{background:transparent;border:1px dashed rgba(255,255,255,0.07);padding:9px 16px}
+.tier.empty .pts b{font-size:15px;color:var(--faint);font-weight:600}
+.tier.empty .reward{color:var(--faint);font-size:13px;font-style:italic}
+.tier.empty .pts span{display:none}
+
+details.more{margin-top:10px;border-top:1px solid var(--panel-border);padding-top:10px}
+details.more summary{
+  cursor:pointer;list-style:none;color:var(--gold-soft);font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;gap:7px;letter-spacing:.04em;
+}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary .chev{transition:transform .2s}
+details.more[open] summary .chev{transform:rotate(90deg)}
+details.more .body{margin-top:10px;color:#bdb9cf;font-size:14px}
+details.more .body p{margin:0 0 9px}
+details.more .body ul{margin:6px 0 4px;padding-left:18px}
+details.more .body li{margin:3px 0}
+
+/* ---------- footer ---------- */
+footer{padding:60px 22px 70px;text-align:center;color:var(--faint);font-size:13px;border-top:1px solid var(--panel-border);margin-top:30px}
+footer .src{margin-top:8px}
+
+@media (max-width:560px){
+  header.hero{padding:84px 18px 54px}
+  .tier{padding-left:60px}
+  .timeline::before{left:21px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">★ Ролевая игра · Информация</span>
+    <h1>Репутация</h1>
+    <p class="lead">Система репутации: зарабатывайте баллы за выполненные задания и открывайте новые возможности — от посещения ивентов до создания собственного ордена.</p>
+    <div class="author">
+      <span class="by">Автор</span>
+      <span class="name">||RAZE||</span>
+      <a class="tg" href="https://t.me/Rouvarr" target="_blank" rel="noopener">Telegram →</a>
+    </div>
+    <div class="scroll-cue">Листай вниз</div>
+  </div>
+</header>
+
+<main>
+  <section id="rules">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Как это работает</div>
+        <h2>Правила системы</h2>
+        <p>Базовые принципы начисления и хранения баллов репутации.</p>
+      </div>
+      <div class="rules">
+        <div class="rule">
+          <span class="num">01</span>
+          <p>За каждое законченное задание игрок получает от <b>10 до 100</b> баллов репутации. Количество зависит от сложности и качества выполнения.</p>
+          <span class="cap">Максимум: 3500 баллов</span>
+        </div>
+        <div class="rule">
+          <span class="num">02</span>
+          <p>Баллы репутации сохраняются в архиве владельца и во флуде.</p>
+        </div>
+        <div class="rule">
+          <span class="num">03</span>
+          <p>С накоплением баллов игрок получает возможность разблокировать новые возможности внутри ролевой игры.</p>
+        </div>
+        <div class="rule">
+          <span class="num">04</span>
+          <p>Теперь система репутации <b>общая</b> и не считается отдельно за каждый город.</p>
+        </div>
+        <div class="rule">
+          <span class="num">05</span>
+          <p>Задания можно выполнять <b>один раз</b> за любого персонажа.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rewards">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Награды</div>
+        <h2>Плюшки за репутацию</h2>
+      </div>
+      <div class="banner">
+        ПЛЮШКИ, КОТОРЫЕ ВЫ СМОЖЕТЕ ПОЛУЧИТЬ ВНЕ ЗАВИСИМОСТИ ОТ ТОГО, ГДЕ НАХОДИТСЯ ПЕРСОНАЖ. ВЫ МОЖЕТЕ БРАТЬ ВТОРУЮ ВЕТКУ НА ВЫПОЛНЕНИЕ ЗАДАНИЙ / ИВЕНТОВ.
+      </div>
+      <div class="controls">
+        <label class="toggle">
+          <input type="checkbox" id="hideEmpty">
+          <span class="sw"></span>
+          Скрыть пустые ступени («Ничего»)
+        </label>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>Система репутации · Автор <strong style="color:var(--gold-soft)">||RAZE||</strong> · <a href="https://t.me/Rouvarr" target="_blank" rel="noopener">@Rouvarr</a></div>
+    <div class="src">Источник: <a href="https://telegra.ph/Reputaci-05-09" target="_blank" rel="noopener">telegra.ph/Reputaci-05-09</a></div>
+  </div>
+</footer>
+
+<script>
+const REWARDS = [
+  {p:50,  t:"Возможность посещать ивенты."},
+  {p:100, t:"+30 к роллу."},
+  {p:200, t:"Ничего."},
+  {p:300, t:"Возможность повысить свой имеющийся ролл ещё на 70. Плюс 3 аклобса."},
+  {p:400, t:"Ничего."},
+  {p:500, t:"Возможность участвовать в сюжетных ивентах БЕЗ использования ролла там, где есть пометка «*». Посты при этом писать всё так же нужно!"},
+  {p:600, t:"Ничего."},
+  {p:700, t:"Возможность повысить свой имеющийся ролл ещё на 120."},
+  {p:800, t:"Ничего."},
+  {p:900, t:"Возможность добавить ОДНОМУ ЛЮБОМУ персонажу 1 способность, которая не будет зависеть от ролла, а сразу идёт как удачная атака.",
+   more:`<p>Запрещено делать эти способности полностью смертельными / почти смертельными / сью. Запрещено делать её часто юзаемой — кулдаун должен быть в 3 дня.</p>`},
+  {p:1000,t:"Ничего."},
+  {p:1100,t:"Возможность создавать персональные ивенты (предварительно обговорив с владельцем)."},
+  {p:1200,t:"Ничего."},
+  {p:1300,t:"Возможность создавать свои задания на репутацию (при этом ваши очки репутации будут тратиться)."},
+  {p:1400,t:"Ничего."},
+  {p:1500,t:"Возможность добавлять в любой город +2 локации, которые желали видеть ранее."},
+  {p:1600,t:"Ничего."},
+  {p:1700,t:"Ваш персонаж может создать или совершить что угодно — всего один раз.", peak:true,
+   more:`<p>Это может быть как что-то плохое, так и что-то хорошее, но модераторы и владелец будут обязаны уделить этому внимание: отключить чат и специально обратить внимание людей на эту информацию (канал, флуд, рп-чат).</p>
+   <p>Вседозволенность не означает, что вы можете уничтожить весь мир. Под запретом всё, что может помешать продолжению ролевого процесса (истребление ядра, всего мира, страны; убийство возможно только при разрешении и т. п.). К тому же это должно быть логично и иметь цель — какой бы плохой или хорошей она ни была.</p>
+   <p><b>Примеры того, что можно сделать:</b></p>
+   <ul>
+     <li>Крупное событие, в котором ваш персонаж занимает центральное место в истории.</li>
+     <li>Огромный робот, уничтожающий дома.</li>
+     <li>Вирус (не смертельный и не ограничивающий дальнейшее развитие чужих персонажей).</li>
+     <li>Подрыв академии, ордена или локации (важно: это должна быть одна локация, например кабинет академии или зал ордена).</li>
+     <li>Что-то с драконами или другими существами, с которыми связан ваш персонаж.</li>
+   </ul>
+   <p>Рекомендуется не зацикливаться на этом списке и придумать что-то своё! В любом случае, сначала нужно обо всём договориться с владельцем.</p>`},
+  {p:1800,t:"Ничего."},
+  {p:1900,t:"Членство в орденах без вступления — точнее, VIP-статус.", peak:true,
+   more:`<p>Что это означает? Вы выбираете орден, в котором ваш персонаж будет являться VIP. Обязанность ОДНОГО ЛЮБОГО ордена будет заключаться в полной защите вашего персонажа, полной поддержке, а также в передаче способности ордена вашему персонажу.</p>
+   <p>Учтите, что у каждого ордена свои методы защиты, и я не ручаюсь за то, что если вы будете совершать что-то плохое по отношению к ордену, вас не выгонят. Лидеры имеют право отказаться от вас, если вашего рп-персонажа застанут за чем-то вредным или опасным для их ордена. (Если не застали в рп — с вашим персонажем НИЧЕГО не сделают. Просто будьте послушными и создавайте меньше проблем.)</p>`},
+  {p:2000,t:"Ничего."},
+  {p:2100,t:"Вы можете основать новый регион — только города. Для этого нужно как минимум 3 локации в нём!"},
+  {p:2200,t:"Ничего."},
+  {p:2300,t:"Возможность повысить свой имеющийся ролл ещё на 550."},
+  {p:2400,t:"Ничего."},
+  {p:2500,t:"Плюс 4 аклобса."},
+  {p:2600,t:"Ничего."},
+  {p:2700,t:"Плюс 150 к роллу."},
+  {p:2800,t:"Ничего."},
+  {p:2900,t:"VIP-статус в любой одной фракции — возможность посещать её и пользоваться услугами без согласия лидера, однако не ставит вас выше его самого."},
+  {p:3000,t:"Создание своего ордена.", peak:true},
+  {p:3100,t:"Ничего."},
+  {p:3200,t:"+200 к роллу."},
+  {p:3300,t:"Ничего."},
+  {p:3400,t:"Возможность делать откат чужого ролла раз в неделю.",
+   more:`<p>При откате ставите <b>#откат</b> и просите игрока перебросить заново. Это не означает, что игрок автоматически проиграет — он может выбить высокий ролл и второй раз.</p>`},
+  {p:3500,t:"Покупка коммишки вашего персонажа или ТГ-премиум на 6 месяцев.", peak:true,
+   more:`<p>В случае коммишки я предлагаю художников с разными стилями, а вы уже выбираете. Не волнуйтесь, дешёвых предлагать не буду!</p>`}
+];
+
+const isEmpty = r => /^ничего\.?$/i.test(r.t.trim());
+
+function render(hideEmpty){
+  const tl = document.getElementById("timeline");
+  tl.innerHTML = "";
+  let shown = 0, keyCount = 0;
+  REWARDS.forEach(r=>{
+    const empty = isEmpty(r);
+    if(empty && hideEmpty) return;
+    shown++;
+    if(!empty) keyCount++;
+    const tier = document.createElement("div");
+    tier.className = "tier" + (empty ? " empty" : r.peak ? " peak" : " key");
+    let moreHtml = "";
+    if(r.more){
+      moreHtml = `<details class="more"><summary><span class="chev">›</span> Подробнее</summary><div class="body">${r.more}</div></details>`;
+    }
+    tier.innerHTML = `
+      <span class="node"></span>
+      <div class="card">
+        <div class="pts"><b>${r.p}</b><span>реп.</span></div>
+        <p class="reward">${empty ? "Ничего" : r.t}</p>
+        ${moreHtml}
+      </div>`;
+    tl.appendChild(tier);
+  });
+  const total = REWARDS.length;
+  document.getElementById("count").textContent =
+    `Показано ${shown} из ${total} ступеней · ${REWARDS.filter(r=>!isEmpty(r)).length} наград`;
+}
+
+const cb = document.getElementById("hideEmpty");
+cb.addEventListener("change", ()=>render(cb.checked));
+render(false);
+</script>
+</body>
+</html>
