@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0f0612" />
+<title>Сердечко из слов</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: radial-gradient(ellipse at top, #2a0a1f 0%, #0f0612 60%, #050308 100%);
+    overflow: hidden;
+    color: #fff;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Звёздочки на фоне */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: #fff;
+    border-radius: 50%;
+    opacity: 0.6;
+    animation: twinkle 3s infinite ease-in-out;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 0.9; }
+  }
+
+  .scene {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .form-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 100, 150, 0.25);
+    border-radius: 24px;
+    padding: 40px 36px;
+    box-shadow: 0 20px 60px rgba(255, 60, 120, 0.15);
+    text-align: center;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    max-width: 90vw;
+  }
+  .form-card.hidden-card {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .title {
+    font-size: 1.6rem;
+    font-weight: 300;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, #ffb3c7, #ff6b9d, #ff4577);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .subtitle {
+    font-size: 0.95rem;
+    color: #c7a8b8;
+    margin-bottom: 28px;
+    letter-spacing: 1px;
+  }
+
+  input#nameInput {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 107, 157, 0.4);
+    border-radius: 999px;
+    padding: 14px 22px;
+    font-size: 1.1rem;
+    color: #fff;
+    outline: none;
+    width: 280px;
+    max-width: 70vw;
+    text-align: center;
+    letter-spacing: 3px;
+    transition: all 0.3s ease;
+  }
+  input#nameInput:focus {
+    border-color: #ff6b9d;
+    box-shadow: 0 0 20px rgba(255, 107, 157, 0.4);
+    background: rgba(255, 255, 255, 0.12);
+  }
+  input#nameInput::placeholder {
+    color: #8a6a7d;
+    letter-spacing: 1px;
+  }
+
+  button#goBtn {
+    margin-top: 16px;
+    background: linear-gradient(135deg, #ff4577, #ff6b9d);
+    border: none;
+    color: white;
+    padding: 12px 32px;
+    border-radius: 999px;
+    font-size: 1rem;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+    box-shadow: 0 8px 24px rgba(255, 69, 119, 0.35);
+  }
+  button#goBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(255, 69, 119, 0.5);
+  }
+  button#goBtn:active {
+    transform: translateY(0);
+  }
+
+  .error {
+    color: #ff8fa3;
+    font-size: 0.85rem;
+    margin-top: 12px;
+    min-height: 18px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .error.show { opacity: 1; }
+
+  /* Сердце */
+  .heart-stage {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .heart-wrap {
+    position: relative;
+    width: min(80vmin, 640px);
+    height: min(80vmin, 640px);
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 1s ease, transform 1.2s ease;
+  }
+  .heart-wrap.active {
+    opacity: 1;
+    transform: scale(1);
+    animation: beat 1.4s ease-in-out 1.6s infinite;
+  }
+
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.05); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.03); }
+    70% { transform: scale(1); }
+  }
+
+  .letter {
+    position: absolute;
+    font-weight: 600;
+    color: #ff4d7e;
+    text-shadow:
+      0 0 6px rgba(255, 77, 126, 0.8),
+      0 0 14px rgba(255, 77, 126, 0.5);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2) rotate(var(--r, 0deg));
+    transition: opacity 0.4s ease, transform 0.5s cubic-bezier(.34,1.56,.64,1);
+    user-select: none;
+  }
+  .letter.shown {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(var(--r, 0deg));
+  }
+
+  .heart-label {
+    position: absolute;
+    bottom: -44px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.1rem;
+    letter-spacing: 6px;
+    color: #ffb3c7;
+    opacity: 0;
+    transition: opacity 1s ease 2s;
+    white-space: nowrap;
+    text-shadow: 0 0 10px rgba(255, 107, 157, 0.5);
+  }
+  .heart-wrap.active .heart-label {
+    opacity: 1;
+  }
+
+  .restart {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255, 107, 157, 0.3);
+    color: #ffb3c7;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    letter-spacing: 1px;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .restart.show { opacity: 1; }
+  .restart:hover { background: rgba(255,107,157,0.2); }
+
+  /* Летающие буквы-частицы (декор) */
+  .float-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .float-bg span {
+    position: absolute;
+    color: rgba(255, 107, 157, 0.12);
+    font-weight: 700;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="float-bg" id="floatBg"></div>
+
+<div class="scene">
+  <div class="form-card" id="formCard">
+    <div class="title">✦ для особенного человека ✦</div>
+    <div class="subtitle">введи имя и увидишь сюрприз</div>
+    <input id="nameInput" type="text" placeholder="напиши имя..." autocomplete="off" />
+    <br/>
+    <button id="goBtn">открыть</button>
+    <div class="error" id="error">напиши «аня», «юджи» или «женя» 💕</div>
+  </div>
+</div>
+
+<div class="heart-stage">
+  <div class="heart-wrap" id="heartWrap">
+    <!-- буквы появятся тут -->
+    <div class="heart-label" id="heartLabel"></div>
+  </div>
+</div>
+
+<button class="restart" id="restart">ещё раз ↻</button>
+
+<script>
+  // Имя -> слово, из которого собирается сердце
+  const NAMES = {
+    "аня": "винцеры",
+    "anya": "винцеры",
+    "юджи": "грели",
+    "женя": "грели"
+  };
+
+  // ---------- Звёзды на фоне ----------
+  (function makeStars() {
+    const container = document.getElementById('stars');
+    const N = 70;
+    for (let i = 0; i < N; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.top = Math.random() * 100 + 'vh';
+      s.style.animationDelay = (Math.random() * 3) + 's';
+      s.style.transform = `scale(${0.5 + Math.random() * 1.5})`;
+      container.appendChild(s);
+    }
+  })();
+
+  // ---------- Плавающие буквы-декор ----------
+  function makeFloat(word) {
+    const container = document.getElementById('floatBg');
+    container.innerHTML = '';
+    const letters = word.split('');
+    for (let i = 0; i < 18; i++) {
+      const s = document.createElement('span');
+      s.textContent = letters[Math.floor(Math.random() * letters.length)];
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.fontSize = (18 + Math.random() * 32) + 'px';
+      s.style.animationDuration = (14 + Math.random() * 18) + 's';
+      s.style.animationDelay = (Math.random() * 20) + 's';
+      container.appendChild(s);
+    }
+  }
+  makeFloat('винцеры');
+
+  // ---------- Логика ввода ----------
+  const input = document.getElementById('nameInput');
+  const btn = document.getElementById('goBtn');
+  const err = document.getElementById('error');
+  const formCard = document.getElementById('formCard');
+  const heartWrap = document.getElementById('heartWrap');
+  const heartLabel = document.getElementById('heartLabel');
+  const restart = document.getElementById('restart');
+
+  function normalize(s) {
+    return s.trim().toLowerCase().replace(/ё/g, 'е');
+  }
+
+  function spaced(text) {
+    return text.toUpperCase().split('').join(' ');
+  }
+
+  function handleGo() {
+    const val = normalize(input.value);
+    const word = NAMES[val];
+    if (word) {
+      err.classList.remove('show');
+      startHeart(val, word);
+    } else {
+      err.classList.add('show');
+      input.animate(
+        [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' },
+         { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }],
+        { duration: 300 }
+      );
+    }
+  }
+
+  btn.addEventListener('click', handleGo);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleGo();
+  });
+  input.addEventListener('input', () => err.classList.remove('show'));
+
+  restart.addEventListener('click', () => {
+    heartWrap.querySelectorAll('.letter').forEach(l => l.remove());
+    heartWrap.classList.remove('active');
+    restart.classList.remove('show');
+    formCard.classList.remove('hidden-card');
+    input.value = '';
+    input.focus();
+  });
+
+  // ---------- Генерация точек сердца ----------
+  // Формула: (x² + y² - 1)³ - x²y³ <= 0
+  function insideHeart(x, y) {
+    const a = x * x + y * y - 1;
+    return a * a * a - x * x * y * y * y <= 0;
+  }
+
+  function startHeart(name, word) {
+    // подпись под сердцем: ИМЯ ♡ СЛОВО
+    heartLabel.textContent = spaced(name) + '  ♡  ' + spaced(word);
+
+    // декор из этого же слова
+    makeFloat(word);
+
+    // скрыть форму
+    formCard.classList.add('hidden-card');
+
+    // параметры
+    const size = Math.min(window.innerWidth, window.innerHeight) * 0.75;
+    heartWrap.style.width = size + 'px';
+    heartWrap.style.height = size + 'px';
+
+    const letters = [];
+
+    const cols = 40;
+    const rows = 44;
+    const scale = 1.3;
+
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const nx = (i / (cols - 1)) * 2 - 1;
+        const ny = (j / (rows - 1)) * 2 - 1;
+        const x = nx * scale;
+        const y = -ny * scale;
+        if (insideHeart(x, y)) {
+          letters.push({ nx, ny });
+        }
+      }
+    }
+
+    // волна от центра наружу + лёгкий рандом
+    letters.sort((a, b) => {
+      const da = Math.hypot(a.nx, a.ny);
+      const db = Math.hypot(b.nx, b.ny);
+      return (da + Math.random() * 0.4) - (db + Math.random() * 0.4);
+    });
+
+    const fontSize = Math.max(10, size / cols * 1.0);
+    const frag = document.createDocumentFragment();
+
+    letters.forEach((p, idx) => {
+      const span = document.createElement('span');
+      span.className = 'letter';
+      span.textContent = word[idx % word.length];
+      const px = (p.nx + 1) / 2 * size;
+      const py = (p.ny + 1) / 2 * size;
+      span.style.left = px + 'px';
+      span.style.top = py + 'px';
+      span.style.fontSize = fontSize + 'px';
+      span.style.setProperty('--r', (Math.random() * 30 - 15) + 'deg');
+      const hue = 340 + Math.random() * 20;
+      const light = 55 + Math.random() * 15;
+      span.style.color = `hsl(${hue}, 90%, ${light}%)`;
+      frag.appendChild(span);
+    });
+
+    heartWrap.appendChild(frag);
+
+    requestAnimationFrame(() => {
+      heartWrap.classList.add('active');
+    });
+
+    const delayPerLetter = 12;
+    const spans = heartWrap.querySelectorAll('.letter');
+    spans.forEach((s, i) => {
+      setTimeout(() => s.classList.add('shown'), i * delayPerLetter + 400);
+    });
+
+    setTimeout(() => restart.classList.add('show'), spans.length * delayPerLetter + 1500);
+  }
+
+  // автофокус
+  input.focus();
+</script>
+</body>
+</html>
