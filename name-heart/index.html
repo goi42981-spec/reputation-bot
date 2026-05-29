@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Сердечко из слов</title>
+<style>
+  :root {
+    --bg-1: #1b0712;
+    --bg-2: #3a0d22;
+    --accent: #ff6b9d;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    width: 100%;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at 50% 20%, var(--bg-2), var(--bg-1));
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100svh;
+    padding: 20px;
+    overflow-x: hidden;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1 {
+    font-size: clamp(1.4rem, 5vw, 2.2rem);
+    margin: 0 0 6px;
+    font-weight: 700;
+  }
+
+  .subtitle {
+    margin: 0 0 22px;
+    opacity: 0.7;
+    font-size: clamp(0.85rem, 3.5vw, 1rem);
+  }
+
+  .form {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 420px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  input[type="text"] {
+    flex: 1 1 200px;
+    min-width: 0;
+    padding: 14px 18px;
+    font-size: 1.1rem;
+    border: 2px solid rgba(255, 107, 157, 0.4);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input[type="text"]::placeholder { color: rgba(255, 255, 255, 0.45); }
+
+  input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(255, 107, 157, 0.18);
+  }
+
+  button {
+    flex: 0 0 auto;
+    padding: 14px 26px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ff6b9d, #ff3b6b);
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.1s, filter 0.2s;
+  }
+
+  button:hover { filter: brightness(1.08); }
+  button:active { transform: scale(0.96); }
+
+  .message {
+    margin-top: 16px;
+    min-height: 1.2em;
+    font-size: clamp(0.9rem, 3.5vw, 1.05rem);
+    opacity: 0.85;
+  }
+
+  .stage {
+    margin-top: 18px;
+    width: min(82vw, 78svh, 520px);
+    height: min(82vw, 78svh, 520px);
+    display: none;
+    place-items: center;
+  }
+
+  .stage.show {
+    display: grid;
+    animation: pop 0.5s ease-out;
+  }
+
+  @keyframes pop {
+    0%   { transform: scale(0.2); opacity: 0; }
+    60%  { transform: scale(1.06); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+
+  .heart {
+    width: 100%;
+    height: 100%;
+    -webkit-clip-path: url(#heartClip);
+    clip-path: url(#heartClip);
+    background: linear-gradient(160deg, #ff7eb3, #ff3b6b 55%, #c81d4e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4% 2%;
+    animation: beat 1.2s ease-in-out infinite;
+    transform-origin: center 58%;
+  }
+
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    14%      { transform: scale(1.07); }
+    28%      { transform: scale(1); }
+    42%      { transform: scale(1.05); }
+    70%      { transform: scale(1); }
+  }
+
+  .words {
+    color: rgba(255, 255, 255, 0.95);
+    font-weight: 700;
+    line-height: 1.05;
+    word-spacing: 0.15em;
+    text-align: center;
+    letter-spacing: 0.02em;
+    font-size: clamp(8px, 2.6vmin, 17px);
+    text-shadow: 0 1px 2px rgba(120, 0, 30, 0.35);
+    overflow: hidden;
+    max-height: 100%;
+    user-select: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .heart { animation: none; }
+    .stage.show { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <h1>Введи имя</h1>
+  <p class="subtitle">аня • юджи • женя</p>
+
+  <form class="form" id="form" autocomplete="off">
+    <input type="text" id="nameInput" placeholder="Имя..." aria-label="Имя" />
+    <button type="submit">Показать</button>
+  </form>
+
+  <div class="message" id="message"></div>
+
+  <div class="stage" id="stage">
+    <div class="heart"><div class="words" id="words"></div></div>
+  </div>
+
+  <!-- normalized heart clip-path (objectBoundingBox 0..1) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <clipPath id="heartClip" clipPathUnits="objectBoundingBox">
+        <path d="M0.7375,0
+                 C0.63125,0 0.540625,0.091216 0.5,0.189189
+                 C0.459375,0.091216 0.36875,0 0.2625,0
+                 C0.11875,0 0,0.128378 0,0.283784
+                 C0,0.601351 0.296875,0.685811 0.5,1
+                 C0.690625,0.685811 1,0.594595 1,0.283784
+                 C1,0.128378 0.88125,0 0.7375,0 Z" />
+      </clipPath>
+    </defs>
+  </svg>
+
+  <script>
+    const NAMES = {
+      "аня": "винцеры",
+      "юджи": "грели",
+      "женя": "грели"
+    };
+
+    const form = document.getElementById("form");
+    const input = document.getElementById("nameInput");
+    const stage = document.getElementById("stage");
+    const words = document.getElementById("words");
+    const message = document.getElementById("message");
+
+    function fillHeart(word) {
+      // repeat the small word many times to fill the heart shape
+      const single = word + " ";
+      words.textContent = single.repeat(260).trim();
+    }
+
+    function normalize(value) {
+      return value.trim().toLowerCase().replace(/ё/g, "е");
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = normalize(input.value);
+      const word = NAMES[name];
+
+      if (word) {
+        fillHeart(word);
+        stage.classList.remove("show");
+        // restart entrance animation
+        void stage.offsetWidth;
+        stage.classList.add("show");
+        message.textContent = "";
+      } else {
+        stage.classList.remove("show");
+        message.textContent = input.value.trim()
+          ? "Такого имени нет 🙈 Попробуй: аня, юджи или женя"
+          : "Введи имя 🙂";
+      }
+    });
+  </script>
+</body>
+</html>
