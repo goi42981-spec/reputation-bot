@@ -3,12 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#1a0a1f" />
 <title>Сердечко из слов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg-1: #1b0712;
-    --bg-2: #3a0d22;
-    --accent: #ff6b9d;
+    --accent: #ff5d8f;
+    --accent-soft: #ff9ec4;
+    --ink: #ffe9f3;
   }
 
   * { box-sizing: border-box; }
@@ -16,106 +20,207 @@
   html, body {
     margin: 0;
     padding: 0;
-    min-height: 100%;
     width: 100%;
+    min-height: 100%;
   }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: radial-gradient(circle at 50% 20%, var(--bg-2), var(--bg-1));
-    color: #fff;
+    font-family: "Comfortaa", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    min-height: 100svh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 100svh;
-    padding: 20px;
-    overflow-x: hidden;
+    padding: 24px;
     text-align: center;
+    overflow-x: hidden;
+    position: relative;
     -webkit-tap-highlight-color: transparent;
+    background:
+      radial-gradient(140% 120% at 50% -10%, #4a1336 0%, #2a0c26 45%, #160617 100%);
+  }
+
+  /* soft animated aurora glow behind everything */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -30%;
+    z-index: -2;
+    background:
+      radial-gradient(38% 38% at 22% 28%, rgba(255, 93, 143, 0.35), transparent 70%),
+      radial-gradient(36% 36% at 80% 22%, rgba(138, 99, 255, 0.32), transparent 70%),
+      radial-gradient(45% 45% at 60% 85%, rgba(255, 145, 196, 0.28), transparent 70%);
+    filter: blur(20px);
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift {
+    0%   { transform: translate3d(-3%, -2%, 0) scale(1); }
+    100% { transform: translate3d(3%, 3%, 0) scale(1.1); }
+  }
+
+  /* floating hearts layer */
+  .bg-hearts {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .bg-hearts span {
+    position: absolute;
+    bottom: -40px;
+    font-size: var(--s, 18px);
+    color: rgba(255, 158, 196, var(--o, 0.5));
+    animation: rise var(--d, 14s) linear infinite;
+    animation-delay: var(--delay, 0s);
+    will-change: transform, opacity;
+  }
+
+  @keyframes rise {
+    0%   { transform: translateY(0) rotate(0deg) scale(0.6); opacity: 0; }
+    12%  { opacity: var(--o, 0.5); }
+    88%  { opacity: var(--o, 0.5); }
+    100% { transform: translateY(-112svh) rotate(220deg) scale(1.1); opacity: 0; }
+  }
+
+  .card {
+    width: 100%;
+    max-width: 440px;
+    padding: 30px 26px 32px;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+      0 20px 60px rgba(40, 0, 25, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    animation: floatIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  @keyframes floatIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to   { opacity: 1; transform: none; }
   }
 
   h1 {
-    font-size: clamp(1.4rem, 5vw, 2.2rem);
+    font-family: "Pacifico", cursive;
+    font-weight: 400;
+    font-size: clamp(1.9rem, 7vw, 2.7rem);
     margin: 0 0 6px;
-    font-weight: 700;
+    background: linear-gradient(100deg, #fff, var(--accent-soft) 60%, var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 4px 24px rgba(255, 93, 143, 0.35);
   }
 
   .subtitle {
-    margin: 0 0 22px;
-    opacity: 0.7;
-    font-size: clamp(0.85rem, 3.5vw, 1rem);
+    margin: 0 0 24px;
+    font-size: clamp(0.82rem, 3.4vw, 0.98rem);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 233, 243, 0.65);
   }
 
   .form {
     display: flex;
     gap: 10px;
-    width: 100%;
-    max-width: 420px;
     flex-wrap: wrap;
     justify-content: center;
   }
 
   input[type="text"] {
-    flex: 1 1 200px;
+    flex: 1 1 180px;
     min-width: 0;
-    padding: 14px 18px;
-    font-size: 1.1rem;
-    border: 2px solid rgba(255, 107, 157, 0.4);
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.06);
+    padding: 15px 18px;
+    font-family: inherit;
+    font-size: 1.05rem;
     color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    border-radius: 16px;
+    background: rgba(0, 0, 0, 0.18);
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
   }
 
-  input[type="text"]::placeholder { color: rgba(255, 255, 255, 0.45); }
+  input::placeholder { color: rgba(255, 233, 243, 0.5); }
 
-  input[type="text"]:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 4px rgba(255, 107, 157, 0.18);
+  input:focus {
+    border-color: var(--accent-soft);
+    background: rgba(0, 0, 0, 0.28);
+    box-shadow: 0 0 0 4px rgba(255, 93, 143, 0.2);
   }
 
   button {
     flex: 0 0 auto;
-    padding: 14px 26px;
-    font-size: 1.1rem;
-    font-weight: 600;
-    border: none;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #ff6b9d, #ff3b6b);
+    padding: 15px 26px;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 700;
     color: #fff;
+    border: none;
+    border-radius: 16px;
     cursor: pointer;
-    transition: transform 0.1s, filter 0.2s;
+    background: linear-gradient(135deg, #ff7eb3, var(--accent) 55%, #ff2d6a);
+    box-shadow: 0 10px 24px rgba(255, 45, 106, 0.4);
+    transition: transform 0.12s, filter 0.2s, box-shadow 0.2s;
   }
 
-  button:hover { filter: brightness(1.08); }
-  button:active { transform: scale(0.96); }
+  button:hover { filter: brightness(1.07); box-shadow: 0 12px 30px rgba(255, 45, 106, 0.5); }
+  button:active { transform: scale(0.95); }
 
   .message {
-    margin-top: 16px;
+    margin: 16px 2px 0;
     min-height: 1.2em;
-    font-size: clamp(0.9rem, 3.5vw, 1.05rem);
-    opacity: 0.85;
+    font-size: clamp(0.85rem, 3.4vw, 1rem);
+    color: var(--accent-soft);
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.3s, transform 0.3s;
   }
 
+  .message.show { opacity: 0.95; transform: none; }
+
   .stage {
-    margin-top: 18px;
-    width: min(82vw, 78svh, 520px);
-    height: min(82vw, 78svh, 520px);
+    margin-top: 22px;
+    width: min(82vw, 52svh, 430px);
+    height: min(82vw, 52svh, 430px);
     display: none;
     place-items: center;
+    position: relative;
   }
 
   .stage.show {
     display: grid;
-    animation: pop 0.5s ease-out;
+    animation: pop 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.2);
   }
 
   @keyframes pop {
-    0%   { transform: scale(0.2); opacity: 0; }
-    60%  { transform: scale(1.06); opacity: 1; }
-    100% { transform: scale(1); }
+    0%   { transform: scale(0.1) rotate(-8deg); opacity: 0; }
+    65%  { transform: scale(1.08) rotate(2deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  /* glow halo behind the heart */
+  .stage::after {
+    content: "";
+    position: absolute;
+    inset: 6% 6% 2%;
+    z-index: -1;
+    -webkit-clip-path: url(#heartClip);
+    clip-path: url(#heartClip);
+    background: radial-gradient(circle at 50% 42%, rgba(255, 93, 143, 0.85), rgba(255, 45, 106, 0.35) 55%, transparent 72%);
+    filter: blur(22px);
+    animation: halo 2.4s ease-in-out infinite;
+  }
+
+  @keyframes halo {
+    0%, 100% { opacity: 0.6; transform: scale(0.97); }
+    50%      { opacity: 0.95; transform: scale(1.03); }
   }
 
   .heart {
@@ -123,69 +228,99 @@
     height: 100%;
     -webkit-clip-path: url(#heartClip);
     clip-path: url(#heartClip);
-    background: linear-gradient(160deg, #ff7eb3, #ff3b6b 55%, #c81d4e);
+    background: transparent;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 4% 2%;
-    animation: beat 1.2s ease-in-out infinite;
-    transform-origin: center 58%;
+    padding: 6% 5%;
+    animation: beat 1.3s ease-in-out infinite;
+    transform-origin: center 55%;
   }
 
   @keyframes beat {
     0%, 100% { transform: scale(1); }
-    14%      { transform: scale(1.07); }
+    14%      { transform: scale(1.08); }
     28%      { transform: scale(1); }
     42%      { transform: scale(1.05); }
     70%      { transform: scale(1); }
   }
 
   .words {
-    color: rgba(255, 255, 255, 0.95);
+    font-family: "Comfortaa", sans-serif;
     font-weight: 700;
     line-height: 1.05;
-    word-spacing: 0.15em;
+    word-spacing: 0.1em;
+    letter-spacing: 0.005em;
     text-align: center;
-    letter-spacing: 0.02em;
-    font-size: clamp(8px, 2.6vmin, 17px);
-    text-shadow: 0 1px 2px rgba(120, 0, 30, 0.35);
+    font-size: clamp(6px, 1.9vmin, 12px);
+    background: linear-gradient(180deg, #ffe0ec 0%, #ff8fbb 30%, #ff3d77 70%, #ff175f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 6px rgba(255, 70, 120, 0.55));
     overflow: hidden;
     max-height: 100%;
     user-select: none;
   }
 
+  /* sparkles around the heart */
+  .sparkle {
+    position: absolute;
+    font-size: 18px;
+    opacity: 0;
+    pointer-events: none;
+    animation: twinkle 2.6s ease-in-out infinite;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+    50%      { opacity: 1; transform: scale(1) rotate(25deg); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .heart { animation: none; }
-    .stage.show { animation: none; }
+    *, *::before, *::after { animation: none !important; }
   }
 </style>
 </head>
 <body>
-  <h1>Введи имя</h1>
-  <p class="subtitle">аня • юджи • женя</p>
+  <div class="bg-hearts" id="bgHearts" aria-hidden="true"></div>
 
-  <form class="form" id="form" autocomplete="off">
-    <input type="text" id="nameInput" placeholder="Имя..." aria-label="Имя" />
-    <button type="submit">Показать</button>
-  </form>
+  <div class="card">
+    <h1>Введи имя</h1>
+    <p class="subtitle">аня · юджи · женя</p>
 
-  <div class="message" id="message"></div>
+    <form class="form" id="form" autocomplete="off">
+      <input type="text" id="nameInput" placeholder="Имя..." aria-label="Имя" />
+      <button type="submit">Показать</button>
+    </form>
+
+    <div class="message" id="message"></div>
+  </div>
 
   <div class="stage" id="stage">
     <div class="heart"><div class="words" id="words"></div></div>
+    <span class="sparkle" style="top:2%;left:14%;animation-delay:0s">✨</span>
+    <span class="sparkle" style="top:8%;right:10%;animation-delay:0.5s">✨</span>
+    <span class="sparkle" style="top:48%;left:-4%;animation-delay:1s">✨</span>
+    <span class="sparkle" style="top:42%;right:-4%;animation-delay:1.4s">✨</span>
+    <span class="sparkle" style="bottom:6%;left:30%;animation-delay:0.8s">✨</span>
   </div>
 
   <!-- normalized heart clip-path (objectBoundingBox 0..1) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <clipPath id="heartClip" clipPathUnits="objectBoundingBox">
-        <path d="M0.7375,0
-                 C0.63125,0 0.540625,0.091216 0.5,0.189189
-                 C0.459375,0.091216 0.36875,0 0.2625,0
-                 C0.11875,0 0,0.128378 0,0.283784
-                 C0,0.601351 0.296875,0.685811 0.5,1
-                 C0.690625,0.685811 1,0.594595 1,0.283784
-                 C1,0.128378 0.88125,0 0.7375,0 Z" />
+        <path d="M0.8787,0.0999
+                 C0.7781,0 0.6285,0.0180 0.5362,0.1290
+                 L0.5,0.1725
+                 L0.4638,0.1290
+                 C0.3717,0.0180 0.2219,0 0.1213,0.0999
+                 C0.0061,0.2146 0,0.4205 0.1032,0.5449
+                 L0.4583,0.9724
+                 C0.4813,1 0.5185,1 0.5415,0.9724
+                 L0.8967,0.5449
+                 C1,0.4205 0.9939,0.2146 0.8787,0.0999 Z" />
       </clipPath>
     </defs>
   </svg>
@@ -202,15 +337,32 @@
     const stage = document.getElementById("stage");
     const words = document.getElementById("words");
     const message = document.getElementById("message");
+    const bgHearts = document.getElementById("bgHearts");
+
+    // build floating background hearts
+    const HEART_GLYPHS = ["♥", "❤", "💖", "💕"];
+    for (let i = 0; i < 18; i++) {
+      const s = document.createElement("span");
+      s.textContent = HEART_GLYPHS[i % HEART_GLYPHS.length];
+      s.style.left = Math.random() * 100 + "%";
+      s.style.setProperty("--s", (12 + Math.random() * 26) + "px");
+      s.style.setProperty("--o", (0.25 + Math.random() * 0.45).toFixed(2));
+      s.style.setProperty("--d", (10 + Math.random() * 12).toFixed(1) + "s");
+      s.style.setProperty("--delay", (-Math.random() * 16).toFixed(1) + "s");
+      bgHearts.appendChild(s);
+    }
 
     function fillHeart(word) {
-      // repeat the small word many times to fill the heart shape
-      const single = word + " ";
-      words.textContent = single.repeat(260).trim();
+      words.textContent = (word + " ").repeat(420).trim();
     }
 
     function normalize(value) {
       return value.trim().toLowerCase().replace(/ё/g, "е");
+    }
+
+    function showMessage(text) {
+      message.textContent = text;
+      message.classList.toggle("show", Boolean(text));
     }
 
     form.addEventListener("submit", function (e) {
@@ -221,15 +373,14 @@
       if (word) {
         fillHeart(word);
         stage.classList.remove("show");
-        // restart entrance animation
-        void stage.offsetWidth;
+        void stage.offsetWidth; // restart entrance animation
         stage.classList.add("show");
-        message.textContent = "";
+        showMessage("");
       } else {
         stage.classList.remove("show");
-        message.textContent = input.value.trim()
+        showMessage(input.value.trim()
           ? "Такого имени нет 🙈 Попробуй: аня, юджи или женя"
-          : "Введи имя 🙂";
+          : "Введи имя 🙂");
       }
     });
   </script>
