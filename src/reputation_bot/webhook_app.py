@@ -42,6 +42,7 @@ from .config import Config
 from .database import create_database
 from .handlers import make_router
 from .middlewares import ChatWhitelistMiddleware
+from .seadelivery import create_sea_store, make_sea_admin_router, make_sea_router
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +87,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     config = Config.from_env()
     db = create_database(config.database_url)
     await db.connect()
+    sea_store = create_sea_store(config.database_url)
+    await sea_store.connect()
 
     bot = Bot(
         token=config.bot_token,
@@ -95,6 +98,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     whitelist = ChatWhitelistMiddleware(config.allowed_chat_ids)
     dp.message.outer_middleware(whitelist)
     dp.callback_query.outer_middleware(whitelist)
+    # Морская доставка раньше репутационного роутера (см. комментарий в bot.py).
+    dp.include_router(make_sea_admin_router(sea_store, config))
+    dp.include_router(make_sea_router(sea_store))
     dp.include_router(make_router(db, config))
 
     webhook_url = _resolve_webhook_url()
@@ -114,6 +120,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.bot = bot
     app.state.dp = dp
     app.state.db = db
+    app.state.sea_store = sea_store
     app.state.webhook_secret = webhook_secret
     app.state.bot_username = me.username
 
@@ -126,6 +133,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             logger.exception("Failed to delete webhook during shutdown")
         await bot.session.close()
         await db.close()
+        await sea_store.close()
 
 
 app = FastAPI(lifespan=lifespan)
